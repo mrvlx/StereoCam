@@ -83,7 +83,7 @@ Satu kamera tidak bisa menghitung jarak sendiri, jadi jaraknya dimasukkan dari h
 ukuran (cm) = panjang di piksel × jarak / f
 ```
 
-Contohnya tinggi orang: 577 px × 325 / 1115 ≈ 168 cm. Hitungan ini memakai gambar kamera kiri dari rekaman stereo, bukan video terpisah.
+Contohnya tinggi orang: 577 px × 325 / 1115 ≈ 168 cm. Hitungan ini memakai gambar utama di `hasil_ukur.mp4` (tampilan dari salah satu kamera), bukan video terpisah.
 
 | Besaran | Meteran | Dua kamera | Satu kamera |
 |---------|---------|------------|-------------|
