@@ -1,30 +1,17 @@
-# StereoCam: Pengukuran Dimensi dan Jarak dengan Kamera Stereo
+# StereoCam
 
-Program Python dan OpenCV untuk mengukur tinggi mahasiswa, dimensi objek, dan jarak terhadap kamera menggunakan dua kamera USB.
+Proyek 2 Pengolahan Citra dan Video. Dua kamera USB dipakai untuk mengukur tinggi orang, ukuran objek yang dipegang, dan jaraknya dari kamera. Dibuat dengan Python, OpenCV, dan NumPy.
 
-Proyek 2 mata kuliah Pengolahan Citra dan Video.
+## Isi repo
 
-## Daftar Tugas
+- `common.py` : pengaturan kamera dan fungsi yang dipakai bersama
+- `capture.py` : ambil foto papan catur dari dua kamera
+- `calibrate.py` : kalibrasi dan rektifikasi, hasilnya `stereo.npz`
+- `measure.py` : pengukuran langsung, sekaligus merekam video dan menyimpan CSV
+- `calib/` : 25 pasang foto kalibrasi
+- `hasil akhir/` : video, CSV, dan screenshot
 
-| No | Tugas | Status |
-|----|-------|--------|
-| 0 | Kalibrasi stereo kamera dengan papan catur | Selesai |
-| 1 | Menghitung jarak, tinggi, panjang, dan lebar objek serta mahasiswa dalam video | Sebagian (lihat Keterbatasan) |
-| 2 | Menampilkan FPS | Selesai |
-| 3 | Membandingkan dengan kamera tunggal | Belum dilakukan |
-
-## Struktur
-
-| Berkas | Fungsi |
-|--------|--------|
-| `common.py` | Konfigurasi dan pembacaan dua kamera |
-| `capture.py` | Pengambilan pasangan foto papan catur |
-| `calibrate.py` | Kalibrasi stereo dan rektifikasi, menghasilkan `stereo.npz` |
-| `measure.py` | Pengukuran langsung, perekaman video, dan pencatatan CSV |
-| `calib/` | 25 pasang foto kalibrasi |
-| `hasil akhir/` | Video, CSV, dan tangkapan layar hasil pengukuran |
-
-## Cara Menjalankan
+## Cara menjalankan
 
 ```bash
 pip install "opencv-python<5" numpy
@@ -33,103 +20,84 @@ python calibrate.py --sq 2.5
 python measure.py --left 1 --right 2
 ```
 
-Indeks kamera disesuaikan dengan perangkat. `calibrate.py` gagal dijalankan pada OpenCV 5.0.
+Nomor kamera bisa berbeda di tiap laptop. Pakai OpenCV 4, karena `calibrate.py` error di OpenCV 5.0.
 
-## Metode
+## Cara kerja
 
-1. **Kalibrasi.** Papan catur 9×6 sudut dalam dengan sisi kotak 2,5 cm. Setiap kamera dikalibrasi terpisah, lalu dikalibrasi sebagai pasangan stereo.
-2. **Rektifikasi.** Citra kiri dan kanan disejajarkan sehingga titik yang sama berada pada baris yang sama.
-3. **Disparitas.** Dihitung dengan StereoSGBM.
-4. **Kedalaman.** `Z = f × B / d`, dengan `f` panjang fokus (piksel), `B` jarak antarkamera, dan `d` disparitas.
-5. **Koordinat 3D.** `X = (u − cx) × Z / f` dan `Y = (v − cy) × Z / f`.
-6. **Pelacakan.** Titik yang diklik diikuti dengan optical flow Lucas-Kanade.
+Kalibrasi memakai papan catur 9×6 sudut dalam dengan kotak 2,5 cm. Tiap kamera dikalibrasi sendiri dulu, baru keduanya sebagai pasangan. Setelah itu gambar direktifikasi supaya titik yang sama ada di baris yang sama pada kamera kiri dan kanan.
 
-## Hasil Kalibrasi
+Disparitas dihitung dengan StereoSGBM, lalu diubah menjadi jarak:
+
+```
+Z = f × B / d
+X = (u − cx) × Z / f
+Y = (v − cy) × Z / f
+```
+
+`f` adalah panjang fokus (piksel), `B` jarak antar kamera, dan `d` disparitas. Titik yang diklik di video diikuti dengan optical flow, jadi tetap menempel saat orangnya bergerak.
+
+## Hasil kalibrasi
 
 | Parameter | Nilai |
 |-----------|-------|
-| Pasangan foto valid | 25 |
+| Pasangan foto | 25 |
 | Resolusi | 1280 × 720 |
-| RMS kamera pertama | 0,295 px |
-| RMS kamera kedua | 0,350 px |
+| RMS kamera 1 / kamera 2 | 0,295 px / 0,350 px |
 | RMS stereo | 0,452 px |
 | Baseline | 10,60 cm |
-| Selisih baris setelah rektifikasi | rata-rata 0,368 px, maksimum 6,548 px |
+| Selisih baris setelah rektifikasi | rata-rata 0,368 px (maks. 6,548 px) |
 
 ![Sebelum dan sesudah rektifikasi](calib/bukti_gabungan.png)
 
-## Hasil Pengukuran
+## Hasil pengukuran
 
-Nilai berupa median seluruh frame yang terukur.
+Angka program diambil dari median semua frame yang terbaca, kecuali panjang objek.
 
-| Besaran | Hasil | Jumlah frame |
-|---------|-------|--------------|
-| Tinggi mahasiswa | 153,8 cm | 408 |
-| Panjang objek (sisi mendatar) | ±19–20 cm (hitung ulang) | - |
-| Lebar objek (sisi tegak) | 15,8 cm | 232 |
-| Jarak mahasiswa ke kamera (Z) | 297,2 cm | 408 |
-| Jarak objek ke kamera (Z, titik 3) | 281,3 cm | 263 |
-| Kecepatan pemrosesan | 9,3 FPS | 972 |
-
-### Evaluasi terhadap Ukuran Manual
-
-Galat = |hasil program − ukuran manual| / ukuran manual × 100%.
-
-| Besaran | Manual | Program | Galat |
-|---------|--------|---------|-------|
-| Tinggi mahasiswa | 170 cm | 153,8 cm | 9,5% |
-| Jarak mahasiswa ke kamera (Z) | ±325 cm | 297,2 cm | 8,6% |
-| Panjang objek | 20 cm | ±19,5 cm (hitung ulang) | 2,5% |
+| Besaran | Meteran | Program | Galat |
+|---------|---------|---------|-------|
+| Tinggi orang | 170 cm | 153,8 cm | 9,5% |
+| Jarak orang ke kamera | ±325 cm | 297,2 cm | 8,6% |
+| Panjang objek | 20 cm | ±19,5 cm | 2,5% |
 | Lebar objek | 18 cm | 15,8 cm | 12,2% |
 | Diagonal objek | 30 cm | 24,7 cm | 17,7% |
 
-Program cenderung membaca lebih kecil. Galat tinggi mahasiswa sebanding dengan galat Z: jika tinggi diskalakan dengan 325/297,2, hasilnya sekitar 168 cm. Hal ini menunjukkan sumber galat utama ada pada estimasi kedalaman. Kemungkinan penyebabnya adalah ukuran kotak papan catur atau baseline yang berbeda dari nilai pada kalibrasi, tetapi keduanya belum diperiksa.
+Jarak objek ke kamera terbaca 281,3 cm. Program berjalan di sekitar 9,3 FPS.
 
-Ukuran manual diagonal (30 cm) tidak konsisten dengan panjang 20 cm dan lebar 18 cm, yang secara geometri menghasilkan diagonal sekitar 26,9 cm.
+Hampir semua hasil lebih kecil dari ukuran asli. Untuk tinggi orang, penyebab utamanya kelihatannya dari jarak: kalau hasilnya dikalikan 325/297,2, tingginya jadi sekitar 168 cm. Ukuran kotak papan catur dan jarak antar kamera perlu dicek lagi.
 
-![Tampilan akhir pengukuran](hasil%20akhir/shot_akhir.png)
+Diagonal 30 cm dari meteran juga perlu diukur ulang. Dengan sisi 20 cm dan 18 cm, diagonalnya seharusnya sekitar 26,9 cm.
 
-### Video Hasil Pengukuran
+![Screenshot akhir pengukuran](hasil%20akhir/shot_akhir.png)
 
-Cuplikan dipercepat 4 kali. Klik gambar untuk membuka video lengkap (104 detik).
+### Video
+
+Cuplikan di bawah dipercepat 4 kali. Klik untuk membuka video penuhnya.
 
 [![Cuplikan video pengukuran](hasil%20akhir/preview_ukur.gif)](hasil%20akhir/hasil_ukur_h264.mp4)
 
-## Masalah: Label Dimensi Objek Keliru
+## Masalah pada ukuran objek
 
-Pada rekaman, titik diklik di pojok kanan atas (3), kanan bawah (4), dan kiri bawah (5). Program menganggap garis 3–4 sebagai lebar dan garis 3–5 sebagai tinggi.
+Waktu merekam, titik 3 diklik di pojok kanan atas, titik 4 di kanan bawah, dan titik 5 di kiri bawah. Akibatnya:
 
-| Garis | Label pada video dan CSV | Arti sebenarnya | Nilai |
-|-------|--------------------------|-----------------|-------|
-| 3–4 | lebar objek | **lebar** objek (sisi tegak) | 15,8 cm |
-| 3–5 | tinggi objek | **diagonal** objek | 24,7 cm |
-| 4–5 | tidak diukur | **panjang** objek (sisi mendatar) | ±19–20 cm |
+- garis 3-4 (tertulis "lebar") memang lebar objek, 15,8 cm
+- garis 3-5 (tertulis "tinggi") ternyata diagonal, 24,7 cm
+- garis 4-5, yaitu panjang objek, tidak ikut diukur
 
-![Koreksi arti garis](hasil%20akhir/koreksi_titik.png)
+![Titik yang diklik](hasil%20akhir/koreksi_titik.png)
 
-Panjang tidak dihitung oleh program saat perekaman. Nilainya diperoleh kembali dengan dua cara:
+Panjangnya dihitung belakangan. Dengan Pythagoras, √(24,7² − 15,8²) ≈ 19,0 cm. Dari posisi titik di 14 frame video hasilnya sekitar 19,5 cm, dengan anggapan ketiga titik sama jauh dari kamera.
 
-- Teorema Pythagoras: √(24,7² − 15,8²) ≈ 19,0 cm.
-- Posisi titik pada 14 frame video dengan Z titik 3: median 19,5 cm. Sudut di titik 4 sekitar 88°, sesuai dengan bentuk persegi panjang.
+Selain itu, `measure.py` yang ada di repo menghitung ukuran objek hanya pada sumbu X atau Y, sedangkan angka di video sesuai dengan jarak 3D. Jadi kalau kode sekarang dijalankan pada objek yang miring, hasilnya akan lebih kecil.
 
-Cara kedua menganggap titik 4 dan 5 sama jauhnya dengan titik 3. Kedua nilai adalah perkiraan.
+## Yang perlu diubah di `measure.py`
 
-**Catatan versi kode.** `measure.py` di repositori menghitung lebar hanya dari selisih sumbu X dan tinggi hanya dari sumbu Y. Angka pada rekaman sesuai dengan jarak 3D penuh, sehingga rekaman dibuat dengan perhitungan yang berbeda. Menjalankan kode saat ini pada objek yang miring akan menghasilkan nilai yang lebih kecil.
+Bagian ini belum diterapkan ke kode di repo, dan belum dicoba dengan kamera langsung.
 
-## Perubahan yang Diperlukan pada `measure.py`
+Urutan klik objek yang baru: 3 pojok kiri bawah, 4 pojok kanan bawah, 5 pojok kiri atas.
 
-Perubahan berikut belum diterapkan di repositori.
+### 1. Daftar ukuran dan nama titik
 
-| Masalah | Perubahan |
-|---------|-----------|
-| Panjang dan lebar hanya dihitung pada satu sumbu, sehingga mengecil saat objek miring | Gunakan jarak 3D penuh `dist()` |
-| Urutan klik mudah tertukar dengan diagonal | Perjelas nama titik: 3 kiri bawah, 4 kanan bawah, 5 kiri atas |
-| Diagonal dan jarak mahasiswa ke objek belum dihitung | Tambahkan kedua besaran |
-| Titik yang jatuh ke latar menghasilkan tinggi di atas 200 cm | Tolak frame jika kedalaman antartitik berbeda jauh |
-
-### 1. Daftar besaran dan nama titik
-
-Ganti `ASLI_KEYS`, `LABELS`, dan `MEAS`.
+Ganti `ASLI_KEYS`, `LABELS`, dan `MEAS`. Di sini ditambah diagonal dan jarak orang ke objek.
 
 ```python
 ASLI_KEYS = ("tinggi_orang", "panjang_objek", "lebar_objek", "diagonal_objek", "jarak_orang_objek")
@@ -146,7 +114,7 @@ MEAS = (
 
 ### 2. Gambar garis
 
-Ganti fungsi `draw_results` agar garis ditarik langsung antartitik.
+Ganti fungsi `draw_results` supaya garisnya ditarik langsung dari titik ke titik.
 
 ```python
 def draw_results(img, pts, vals):
@@ -168,7 +136,7 @@ def draw_results(img, pts, vals):
 
 ### 3. Perhitungan
 
-Di dalam loop `main()`, ganti baris `P = [...]` beserta blok `vals = {...}`.
+Ganti baris `P = [...]` dan blok `vals = {...}` di dalam `main()`. Ukuran objek sekarang memakai `dist()`. Frame yang titiknya nyasar ke latar belakang juga dibuang.
 
 ```python
 P = [m.xyz(*p) if p is not None else None for p in pts]
@@ -193,17 +161,17 @@ vals = {
 }
 ```
 
-Batas 50 cm dan 30 cm adalah nilai awal dan perlu disesuaikan saat pengujian.
+Angka 50 cm dan 30 cm masih perkiraan awal, sesuaikan saat dicoba.
 
-### 4. Kolom CSV
+### 4. CSV
 
-Ganti baris header:
+Header:
 
 ```python
 wcsv.writerow(["frame"] + [k + "_cm" for k, *_ in MEAS] + ["Z_orang_cm", "Z_objek_cm"])
 ```
 
-Ganti penulisan per frame (di dalam blok `if new_frame ...`):
+Isi per frame:
 
 ```python
 zs = [p[2] for p in P[:2] if p is not None]
@@ -212,11 +180,9 @@ wcsv.writerow([idx] + [rnd(vals[k]) for k, *_ in MEAS]
                  rnd(P[2][2] if P[2] is not None else None, 1)])
 ```
 
-Jarak mahasiswa ke objek dihitung dari titik tengah kepala-kaki ke titik tengah objek. Tebal objek masih memerlukan titik keenam pada sisi samping objek.
+## Yang belum selesai
 
-## Keterbatasan
-
-- Tebal objek tidak diukur.
-- Jarak antara mahasiswa dan objek belum dihitung. Selisih Z keduanya hanya menunjukkan beda kedalaman, bukan jarak 3D.
-- Pada 33 dari 408 frame (8%), tinggi mahasiswa terbaca di atas 200 cm, kemungkinan karena titik jatuh ke latar belakang. Tanpa frame tersebut mediannya 153,5 cm.
-- Perbandingan dengan kamera tunggal belum dilakukan.
+- Tinggi/tebal objek belum diukur (butuh titik keenam di sisi samping).
+- Jarak orang ke objek belum ada di hasil rekaman.
+- Ada 33 dari 408 frame yang membaca tinggi orang di atas 200 cm. Tanpa frame itu mediannya 153,5 cm.
+- Perbandingan dengan satu kamera belum dikerjakan.
