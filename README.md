@@ -108,6 +108,16 @@ Panjangnya dihitung belakangan. Dengan Pythagoras, √(24,7² − 15,8²) ≈ 19
 
 Selain itu, `measure.py` yang ada di repo menghitung ukuran objek hanya pada sumbu X atau Y, sedangkan angka di video sesuai dengan jarak 3D. Jadi kalau kode sekarang dijalankan pada objek yang miring, hasilnya akan lebih kecil.
 
+## Percobaan deteksi otomatis
+
+Sebelumnya sudah dicoba deteksi otomatis dengan HOG dan HSV dari OpenCV, tapi objeknya tidak terdeteksi. Kemungkinan penyebabnya:
+
+- Detektor bawaan HOG hanya untuk mengenali orang, bukan benda yang dipegang.
+- HSV mencari benda berdasarkan warna, sedangkan warna kotak pensil yang dipakai tidak terlalu mencolok.
+- Sinar matahari di tempat pengambilan terlalu terang, sehingga warna benda tampak pudar dan sulit dibedakan dari latar.
+
+Karena itu pengukuran memakai titik yang diklik manual. Titiknya cukup diklik sekali, lalu diikuti dengan optical flow. Jarak dan ukurannya tetap dihitung dari disparitas dua kamera.
+
 ## Yang perlu diubah di `measure.py`
 
 Bagian ini belum diterapkan ke kode di repo dan belum dicoba dengan kamera langsung. Alasannya keterbatasan alat: hanya ada 1 kamera untuk satu kelas berisi kurang lebih 50 orang, sehingga pemakaiannya bergantian.
