@@ -75,6 +75,25 @@ Cuplikan di bawah dipercepat 4 kali. Klik untuk membuka video penuhnya.
 
 [![Cuplikan video pengukuran](hasil%20akhir/preview_ukur.gif)](hasil%20akhir/hasil_ukur_h264.mp4)
 
+## Perbandingan dengan satu kamera
+
+Satu kamera tidak bisa menghitung jarak sendiri, jadi jaraknya dimasukkan dari hasil meteran (±325 cm):
+
+```
+ukuran (cm) = panjang di piksel × jarak / f
+```
+
+Contohnya tinggi orang: 577 px × 325 / 1115 ≈ 168 cm. Hitungan ini memakai gambar kamera kiri dari rekaman stereo, bukan video terpisah.
+
+| Besaran | Meteran | Dua kamera | Satu kamera |
+|---------|---------|------------|-------------|
+| Tinggi orang | 170 cm | 153,8 cm (9,5%) | ±168 cm (1,1%) |
+| Panjang objek | 20 cm | ±19,5 cm (2,5%) | ±22,5 cm (12,5%) |
+| Lebar objek | 18 cm | 15,8 cm (12,2%) | ±18,3 cm (1,4%) |
+| Diagonal objek | 30 cm | 24,7 cm (17,7%) | ±28,5 cm (4,9%) |
+
+Angka satu kamera terlihat lebih dekat di beberapa ukuran, tapi itu karena jaraknya sudah diberi tahu dari meteran. Dua kamera harus memperkirakan jaraknya sendiri. Objek juga dianggap berjarak 325 cm, sama dengan orangnya, padahal bisa saja lebih dekat.
+
 ## Masalah pada ukuran objek
 
 Waktu merekam, titik 3 diklik di pojok kanan atas, titik 4 di kanan bawah, dan titik 5 di kiri bawah. Akibatnya:
@@ -91,7 +110,7 @@ Selain itu, `measure.py` yang ada di repo menghitung ukuran objek hanya pada sum
 
 ## Yang perlu diubah di `measure.py`
 
-Bagian ini belum diterapkan ke kode di repo, dan belum dicoba dengan kamera langsung.
+Bagian ini belum diterapkan ke kode di repo dan belum dicoba dengan kamera langsung. Alasannya keterbatasan alat: hanya ada 1 kamera untuk satu kelas berisi kurang lebih 50 orang, sehingga pemakaiannya bergantian.
 
 Urutan klik objek yang baru: 3 pojok kiri bawah, 4 pojok kanan bawah, 5 pojok kiri atas.
 
@@ -185,4 +204,4 @@ wcsv.writerow([idx] + [rnd(vals[k]) for k, *_ in MEAS]
 - Tinggi/tebal objek belum diukur (butuh titik keenam di sisi samping).
 - Jarak orang ke objek belum ada di hasil rekaman.
 - Ada 33 dari 408 frame yang membaca tinggi orang di atas 200 cm. Tanpa frame itu mediannya 153,5 cm.
-- Perbandingan dengan satu kamera belum dikerjakan.
+- Video khusus untuk satu kamera belum ada, karena hanya ada 1 kamera yang dipakai bergantian oleh sekitar 50 orang. Perbandingan di atas dihitung dari rekaman stereo.
