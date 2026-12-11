@@ -2,6 +2,8 @@
 
 Proyek 2 Pengolahan Citra dan Video. Dua kamera USB dipakai untuk mengukur tinggi orang, ukuran objek yang dipegang, dan jaraknya dari kamera. Dibuat dengan Python, OpenCV, dan NumPy.
 
+Video demo bisa dilihat di [folder Google Drive](https://drive.google.com/drive/folders/12h2WSB654UHAqUXi137RQAoF5-IDxmK8).
+
 ## Isi repo
 
 - `common.py` : pengaturan kamera dan fungsi yang dipakai bersama
